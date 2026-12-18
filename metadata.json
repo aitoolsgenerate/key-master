@@ -1,0 +1,6 @@
+{
+  "name": "KeyMaster — Accessible Typing Tutor",
+  "description": "An accessible typing tutor with interactive lessons, word-by-word voice typing tests, 8 typing games, and Blind User Mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
