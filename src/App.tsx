@@ -42,8 +42,28 @@ const SECTION_TITLES: Record<AppSection, string> = {
   settings: 'Settings & Accessibility',
 };
 
+const VALID_SECTIONS: AppSection[] = [
+  'home',
+  'practice',
+  'test',
+  'games',
+  'progress',
+  'settings',
+];
+
+function getSectionFromHash(): AppSection {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (VALID_SECTIONS.includes(raw as AppSection)) {
+    return raw as AppSection;
+  }
+  return 'home';
+}
+
 export function App() {
-  const [activeSection, setActiveSection] = useState<AppSection>('home');
+  const [activeSection, setActiveSection] = useState<AppSection>(() =>
+    getSectionFromHash()
+  );
   const [selectedLessonId, setSelectedLessonId] = useState<string>('lesson-1');
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const [progress, setProgress] = useState<UserProgress>(() => loadProgress());
@@ -107,10 +127,24 @@ export function App() {
     ]
   );
 
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (hash === '#main-content') return;
+      setActiveSection(getSectionFromHash());
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
   const navigateTo = useCallback(
     (section: AppSection) => {
       speechService.cancel();
       setActiveSection(section);
+      const targetHash = section === 'home' ? '#/' : `#/${section}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
       const heading = SECTION_TITLES[section];
       setLiveAnnouncement(`Navigated to ${heading}`);
       if (settings.blindUserMode) {
