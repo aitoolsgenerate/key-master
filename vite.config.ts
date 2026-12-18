@@ -2,11 +2,13 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
 
-export default defineConfig(() => {
-  return {
-    plugins: [
+export default defineConfig({
+  plugins: [react()],
+  base: '/key-master/', // 
+})
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
